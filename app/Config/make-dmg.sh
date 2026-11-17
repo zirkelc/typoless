@@ -34,7 +34,7 @@ if [ ! -d "$APP" ]; then
     exit 1
 fi
 
-NOTARY_PROFILE=${NOTARY_PROFILE:-typoless}
+NOTARY_PROFILE=${NOTARY_PROFILE:-notary}
 # Deliberately not build/releases: Sparkle's generate_appcast treats every archive
 # in that folder as a release of its own, and a disk image counts as one, so a
 # dmg left there would be written into the feed beside the zip.

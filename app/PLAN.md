@@ -189,8 +189,7 @@ M0-M5 is the app. M6 is shipping it.
 
 The why of each step is in the script or file that does it; this is the list.
 
-1. **Back up the signing key.** Sparkle's private key is in the login keychain
-   and nowhere else; `SUPublicEDKey` in `Config/Info.plist` is its public half.
+1. **The signing key and its backup.** Sparkle's private key is in the login keychain (service `https://sparkle-project.org`, account `ed25519`), with a backup in 1Password, Private vault, item "Sparkle EdDSA private key (ed25519)". `SUPublicEDKey` in `Config/Info.plist` is its public half. Other apps of the team sign their updates with the same key.
 2. **`./Config/release.sh <version>`** builds Release with the version and a
    build number (the commit count, or `BUILD_NUMBER`), exports with Developer
    ID, notarizes, staples, zips and writes the signed appcast. It stops if the

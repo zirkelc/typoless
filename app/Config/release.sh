@@ -11,10 +11,11 @@
 #      one: it signs for your own machines and Gatekeeper refuses it anywhere
 #      else.
 #   2. Notarization credentials stored under the profile named below:
-#        xcrun notarytool store-credentials typoless \
+#        xcrun notarytool store-credentials notary \
 #            --apple-id <your-apple-id> --team-id <team> --password <app-specific>
 #      The password is an app-specific one from appleid.apple.com, not the
-#      account password.
+#      account password. The profile is not specific to this app: every app
+#      of the team notarizes with it.
 #   3. A Sparkle signing key in the keychain, whose public half is already in
 #      the built app as SUPublicEDKey. Generated once with Sparkle's
 #      generate_keys; if it is ever lost, no existing install can be updated
@@ -50,7 +51,7 @@ case "$VERSION" in
         ;;
 esac
 
-NOTARY_PROFILE=${NOTARY_PROFILE:-typoless}
+NOTARY_PROFILE=${NOTARY_PROFILE:-notary}
 RELEASE_BUCKET=${RELEASE_BUCKET:-typoless-releases}
 WEBSITE="$PWD/../www"
 BUILD=build/release
