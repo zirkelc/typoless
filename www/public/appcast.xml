@@ -3,6 +3,37 @@
     <channel>
         <title>Typoless</title>
         <item>
+            <title>0.1.13-beta</title>
+            <pubDate>Fri, 27 Nov 2026 17:56:57 +0100</pubDate>
+            <link>https://typoless.app</link>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>138</sparkle:version>
+            <sparkle:shortVersionString>0.1.13-beta</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h3>Quick Fix</h3>
+<ul>
+    <li>Some typos you make again and again. Add them under Settings &gt; Quick Fix, for example "chnage" to "change", and turn on Quick Fix. When you type a space or a punctuation mark after a listed word, Typoless replaces it at once, with no trigger and no model.</li>
+    <li>Only a whole word is replaced, and its capitals are kept: "Chnage" becomes "Change". Text after a slash, an at sign or a full stop is left alone, because it is a link, a handle or a file name.</li>
+    <li>The fixed word flashes briefly, like the words a correction changed. You can turn the flash off.</li>
+    <li>Quick Fix is off by default. It needs the Input Monitoring permission, and asks for it when you turn it on. It keeps only the word you are typing, in memory, and stores nothing.</li>
+</ul>
+<h3>Messages</h3>
+<ul>
+    <li>A message now shows under the field you are typing in, not under the menu bar icon. A coloured dot tells you what happened: green when there was nothing to fix, orange when a fix was refused, red when Typoless could not do what you asked.</li>
+    <li>A message shows each time you trigger a correction, also when it is the same message as the time before.</li>
+</ul>
+]]></description>
+            <enclosure url="https://typoless.app/releases/Typoless-0.1.13-beta.zip" length="8335264" type="application/octet-stream" sparkle:edSignature="O9a0qbo/aeAcFNtNOoFW+itYuX6epRpQMIy9WhPLLzmRqXlRV4M5PAefiDBjxPFmM01b4pIbDvyMQeKDKDvVCw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://typoless.app/releases/Typoless138-134.delta" sparkle:deltaFrom="134" length="872390" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Lh56PpLBnHwyGDFwVJkf6V9nM47FwC0OjZg6Y3BmP+b2fCsPcD//WDD1tLPwFDuQy96rc764X8BnlRJtZoAEBQ=="/>
+                <enclosure url="https://typoless.app/releases/Typoless138-128.delta" sparkle:deltaFrom="128" length="929822" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="alWxiJB/713afLYU9omFBCxyQxZUGK1MSoVegaT8+j0NIs2KiGOMfM90e9V8qmFWf4jYbuU/V//hfEeuTtHUAw=="/>
+                <enclosure url="https://typoless.app/releases/Typoless138-121.delta" sparkle:deltaFrom="121" length="993378" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="dp8B5fVhWs2VTTlK3X1W35RA0URd2QW6grJsXwt2UY2IgeYGhWKjKDBsVkiJcv43dpkwgGXqy0JGObN5vHHHDQ=="/>
+                <enclosure url="https://typoless.app/releases/Typoless138-118.delta" sparkle:deltaFrom="118" length="1007030" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="+hxv+vdng0qdtyQ+1Zl+7CJc65UaEEWUcuWz48UoAG1gp8/5FKT7wjvCtU+DDFc7Z/cGLBMIgq0hqqNDtYbHBA=="/>
+                <enclosure url="https://typoless.app/releases/Typoless138-113.delta" sparkle:deltaFrom="113" length="1014326" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="tiziwxHVytO9UKU/6Ffhm6pHqE+rtebernSRoJtYgel42taUI3xMCImreLyrF6ohjYvjq9mIjg6Ye6uQ2ZBgDg=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.1.12-beta</title>
             <pubDate>Mon, 02 Nov 2026 13:53:36 +0100</pubDate>
             <link>https://typoless.app</link>
@@ -64,34 +95,6 @@
                 <enclosure url="https://typoless.app/releases/Typoless128-113.delta" sparkle:deltaFrom="113" length="806062" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="jy8Rchl2Y0hk0/ZBriAdvdvbQcV3RGpvv1pzdkKQDyaP8L5oku9doPtabdAE18WDFm5EaYtbDgo+5conGAVBDg=="/>
                 <enclosure url="https://typoless.app/releases/Typoless128-108.delta" sparkle:deltaFrom="108" length="819814" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="+jpVbOPuSCf/qNSRYCv5Cvo9MA2VXXw2JUKCPkQn5t1qo1GC2s0NBQI4J+ZlrADvbQD1/9fBxwZ8unqnS7YBCA=="/>
                 <enclosure url="https://typoless.app/releases/Typoless128-105.delta" sparkle:deltaFrom="105" length="804382" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="onb8zEOY6ujMPqzhw6QAXmvuT4dhShPt8kW26e1dVbHdLKN9qZ+GbTTJQf3EY6VOVYHk59Jiab11+vBRlpa4CA=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.1.10-beta</title>
-            <pubDate>Sun, 18 Oct 2026 14:11:12 +0200</pubDate>
-            <link>https://typoless.app</link>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>121</sparkle:version>
-            <sparkle:shortVersionString>0.1.10-beta</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<h3>Corrections</h3>
-<ul>
-    <li>Apple's model sometimes answers in capitals, and the whole correction used to be thrown away with them. The capitals now come off and the corrections underneath them are kept, so "teh mord is wrnog" becomes "the mord is wrong". Words you wrote yourself keep your own capitals, and a reply that holds nothing but capitals is still refused.</li>
-    <li>A shouted reply that mangles a word is still refused whole. Every word it changed has to be a real word in your language before any of it is used.</li>
-</ul>
-<h3>Saying why</h3>
-<ul>
-    <li>When nothing is corrected, Typoless says why instead of "Nothing to fix", which was a claim about your writing. The reason is the same sentence the History window shows, and where there is more than one reason it points you there.</li>
-</ul>
-]]></description>
-            <enclosure url="https://typoless.app/releases/Typoless-0.1.10-beta.zip" length="8216240" type="application/octet-stream" sparkle:edSignature="vfC6ZzXXBWunUd2j/VkTrztxdOahbmRrunuxxg3j16cPg9elixhbw1X35Tmj1LIHTPcVSH/W7nBXpuH44UsAAw=="/>
-            <sparkle:deltas>
-                <enclosure url="https://typoless.app/releases/Typoless121-118.delta" sparkle:deltaFrom="118" length="369698" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="4Z6pInbCsrnFVADYtBFm9MyZxcWsROQzXbdi3Ozym8q7aFkJmf5AoFmd+xdQUojQznssK+3sD+LozncYLkP5Bg=="/>
-                <enclosure url="https://typoless.app/releases/Typoless121-113.delta" sparkle:deltaFrom="113" length="614818" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="/3WelkTbMILBud3zPnTYhl8nPfz7ny90BMQFUsFtpjPjNXgrl3yXU8Mvf/006mUHAFAGcsv25x6vmBOQUrU+AQ=="/>
-                <enclosure url="https://typoless.app/releases/Typoless121-108.delta" sparkle:deltaFrom="108" length="601126" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="lK7IvHxaDp+NxG/PCDR8LXX6db4PyPzeTHu9OhzSPUJWrf2eTt9z1e7OFJrTqPi58JjjQAGOSK15YiFN0xiTAg=="/>
-                <enclosure url="https://typoless.app/releases/Typoless121-105.delta" sparkle:deltaFrom="105" length="610194" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="cmhENDaLpQptBiFxGY1vhDK6VEr5lEtLOpEwRrGE+32ePrN2z+6TZoqmg+/ur+7xYrtazybDQpIZIUiDBGuDAg=="/>
-                <enclosure url="https://typoless.app/releases/Typoless121-102.delta" sparkle:deltaFrom="102" length="682450" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="asAe68lbZV5pN6ARu4zCn7l67WCCNNmJfUrsqovWpk/UUczXChps9eYo0vb07gvfaA0vAzROJ4L27/gvNMc4BA=="/>
             </sparkle:deltas>
         </item>
     </channel>
