@@ -100,7 +100,7 @@ struct HistoryView: View {
             Divider()
 
             HStack(spacing: 6) {
-                Text(history.retention.footnote)
+                Text(history.footnote)
                     .font(.callout)
                     .foregroundStyle(.secondary)
 

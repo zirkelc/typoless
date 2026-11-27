@@ -14,7 +14,7 @@ import Foundation
  history window, and carried into a bug report, where they save the one question
  that would otherwise have to be asked first.
  */
-enum CorrectionRefusal: Sendable, Equatable {
+enum CorrectionRefusal: Codable, Sendable, Equatable {
     /** The model changed a word into a different word rather than fixing it. */
     case notACorrection
     /** A kind of change the user has turned off for this language. */

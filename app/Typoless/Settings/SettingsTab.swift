@@ -6,6 +6,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case models
     case languages
     case corrections
+    case quickFix
     case apps
     case about
 
@@ -17,6 +18,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .models: return "Models"
         case .languages: return "Languages"
         case .corrections: return "Corrections"
+        case .quickFix: return "Quick Fix"
         case .apps: return "Apps"
         case .about: return "About"
         }
@@ -28,6 +30,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .models: return "cpu"
         case .languages: return "globe"
         case .corrections: return "checkmark.circle"
+        case .quickFix: return "bolt"
         case .apps: return "square.grid.2x2"
         case .about: return "info.circle"
         }
@@ -55,6 +58,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
                 history: model.history,
                 unknownWords: model.unknownWords
             )
+        case .quickFix: QuickFixSettingsView(model: model)
         case .apps: AppSettingsView(preferences: model.preferences)
         case .about: AboutSettingsView(model: model)
         }

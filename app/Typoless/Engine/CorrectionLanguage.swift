@@ -9,7 +9,7 @@ import NaturalLanguage
  also had their wording swept candidate by candidate; the other five use
  instructions built from the same template, so they are measured but not tuned.
  */
-enum CorrectionLanguage: String, CaseIterable, Sendable, Identifiable {
+enum CorrectionLanguage: String, CaseIterable, Codable, Sendable, Identifiable {
     case english
     case german
     case french

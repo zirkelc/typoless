@@ -219,6 +219,47 @@ struct CorrectionOutcomeTests {
     }
 
     @Test
+    func `a pass with nothing wrong says so as good news`() async throws {
+        // Arrange
+        let outcome = CorrectionOutcome()
+
+        // Act
+        let message = outcome.messageWhenNothingChanged
+
+        // Assert
+        #expect(message == UserMessage(text: "Nothing to fix.", tone: .clean))
+    }
+
+    @Test
+    func `a pass that refused its changes says so as a refusal`() async throws {
+        // Arrange
+        var outcome = CorrectionOutcome()
+        outcome.add(CorrectionNote(before: "teh todo", after: nil, refusal: .modelDeclined))
+
+        // Act
+        let message = outcome.messageWhenNothingChanged
+
+        // Assert
+        #expect(message == UserMessage(text: CorrectionRefusal.modelDeclined.summary, tone: .refused))
+    }
+
+    @Test(arguments: [
+        ("Nothing to fix.", "Nothing to fix"),
+        ("Nothing was corrected. Open History to see why.", "Nothing was corrected. Open History to see why"),
+        ("Typoless cannot read text…", "Typoless cannot read text…"),
+    ])
+    func `a toast drops the full stop at the end`(text: String, expected: String) {
+        // Arrange
+        let message = UserMessage(text: text)
+
+        // Act
+        let shown = message.toastText
+
+        // Assert
+        #expect(shown == expected)
+    }
+
+    @Test
     func `a reply in capitals is refused and says so`() async throws {
         // Arrange
         let text = "the meeting is at noon and the room is booked"

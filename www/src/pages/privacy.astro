@@ -6,7 +6,7 @@ import Legal from '../layouts/Legal.astro';
   title="Privacy · Typoless"
   description="What Typoless does with your text, which is nothing: the app corrects on your Mac, has no account and no server, and this page says exactly what reaches a network and when."
   heading="Privacy"
-  updated="28 September 2026"
+  updated="19 November 2026"
 >
   <h2>In short</h2>
   <p>
@@ -20,8 +20,17 @@ import Legal from '../layouts/Legal.astro';
   <h3>What it reads</h3>
   <p>
     The field you are typing in, at the moment you press the trigger, through the macOS Accessibility permission.
-    Typoless reads nothing while you type, and no other field. It never reads a password field. It excludes
-    terminals and password managers from the start, and you can exclude any other app.
+    Unless you turn on Quick Fix, Typoless reads nothing while you type, and no other field. It never reads a
+    password field. It excludes terminals and password managers from the start, and you can exclude any other app.
+  </p>
+
+  <h3>Quick Fix</h3>
+  <p>
+    This is off until you turn it on. When it is on, Typoless sees each key you press, through the macOS Input
+    Monitoring permission. It keeps only the word you are typing, in memory, and forgets it at the next space. When
+    you finish a word from your list of typos, Typoless reads the text before the caret in that field, to make sure
+    that the word is there, and then replaces it. Nothing that you type is logged or written to disk. It never sees a
+    password field, and it does not work in the apps that you exclude.
   </p>
 
   <h3>Where the text goes</h3>

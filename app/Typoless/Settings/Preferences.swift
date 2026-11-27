@@ -26,6 +26,10 @@ enum DefaultsKey {
     static let deniedBundleIDs = "deniedBundleIDs"
     static let allowedBundleIDs = "allowedBundleIDs"
     static let historyRetention = "historyRetention"
+    static let typingFixEnabled = "typingFixEnabled"
+    static let typingFixes = "typingFixes"
+    static let typingFixFlashEnabled = "typingFixFlashEnabled"
+    static let hasAskedForInputMonitoring = "hasAskedForInputMonitoring"
 }
 
 /**
@@ -55,6 +59,9 @@ final class Preferences {
 
     /** Called when how much history to keep has changed. */
     @ObservationIgnored var onHistoryRetentionChanged: (() -> Void)?
+
+    /** Called when Quick Fix was turned on or off, or its list changed. */
+    @ObservationIgnored var onTypingFixesChanged: (() -> Void)?
 
     // MARK: Triggers
 
@@ -289,6 +296,45 @@ final class Preferences {
         }
     }
 
+    // MARK: Typing
+
+    /**
+     Whether listed typos are replaced as they are typed, without a trigger.
+
+     Off until the user turns it on, because it is the one part of the app that
+     sees key presses before anybody asks for a correction, and it needs a
+     permission of its own for that.
+     */
+    var isTypingFixEnabled: Bool {
+        didSet {
+            write(isTypingFixEnabled, DefaultsKey.typingFixEnabled)
+            onTypingFixesChanged?()
+        }
+    }
+
+    /** Whether a fixed word flashes briefly, the way a correction marks the words it changed. */
+    var isTypingFixFlashEnabled: Bool {
+        didSet { write(isTypingFixFlashEnabled, DefaultsKey.typingFixFlashEnabled) }
+    }
+
+    /** The typos to replace as they are typed, in the order the user sees them. */
+    var typingFixes: [TypingFix] {
+        didSet {
+            write(typingFixes.map { ["typo": $0.typo, "fix": $0.fix] }, DefaultsKey.typingFixes)
+            onTypingFixesChanged?()
+        }
+    }
+
+    private static func readTypingFixes(from defaults: UserDefaults) -> [TypingFix] {
+        let stored = defaults.array(forKey: DefaultsKey.typingFixes) as? [[String: String]] ?? []
+
+        return stored.compactMap { entry in
+            guard let typo = entry["typo"], let fix = entry["fix"] else { return nil }
+
+            return TypingFix(typo: typo, fix: fix)
+        }
+    }
+
     /** Nil for a missing value and for one that cannot be a key code at all. */
     private static func storedCode(_ defaults: UserDefaults, _ key: String) -> UInt32? {
         (defaults.object(forKey: key) as? Int).flatMap(UInt32.init(exactly:))
@@ -353,6 +399,9 @@ final class Preferences {
         historyRetention = defaults.string(forKey: DefaultsKey.historyRetention)
             .flatMap(HistoryRetention.init) ?? .threeHours
 
+        isTypingFixEnabled = defaults.object(forKey: DefaultsKey.typingFixEnabled) as? Bool ?? false
+        isTypingFixFlashEnabled = defaults.object(forKey: DefaultsKey.typingFixFlashEnabled) as? Bool ?? true
+        typingFixes = Self.readTypingFixes(from: defaults)
     }
 
     /** What applies in a given app, once its own answers are taken into account. */

@@ -51,7 +51,7 @@ works.
 ## How it works
 
 1. **The trigger fires.** A double tap of a modifier, or a shortcut of your own.
-   Nothing is read until then: the app does not watch you type.
+   Nothing is read until then: the app does not watch you type, unless you turn on [Quick Fix](#quick-fix).
 2. **The field is read** through the macOS Accessibility API. If you have
    selected text, only the selection is corrected. Password fields are never
    read, and terminals and password managers are excluded from the start.
@@ -76,6 +76,12 @@ works.
 
 Steps 6 and 7 are the product. "Do not rephrase" cannot be enforced by asking a
 model nicely.
+
+## Quick Fix
+
+Some typos you make again and again. Add them to the list under Settings > Quick Fix, for example `chnage → change`, and turn on Quick Fix. When you type a space or a punctuation mark after a listed word, Typoless replaces it at once, with no trigger and no model. Only a whole word is replaced, and its capitals are kept: `Chnage` becomes `Change`.
+
+This is off by default, because it is the one part of the app that sees your key presses before you ask for a correction. It needs the Input Monitoring permission for that. It keeps only the word you are typing, in memory, until the next space. Before it replaces a word, it reads the text before the caret to make sure that the word is there. Some apps do not let it read their fields, and there it trusts the keys you typed. It types the fix as key presses, so it works in Chromium and Electron apps too, and the fix goes into the undo history of the app you type in. The fixed word flashes briefly, like the words a correction changed. You can turn the flash off.
 
 ## The guardrail
 
@@ -158,7 +164,7 @@ The full record, including the measurements that failed, is in
 
 Your text never leaves the Mac. The model runs locally, history is kept in
 memory and cleared when you quit, and the local log is off unless you turn it
-on. Three things touch a network, and you start all three: an update check, a
+on. Quick Fix is off unless you turn it on, and then it keeps only the word you are typing, in memory. Three things touch a network, and you start all three: an update check, a
 model download, and a bug report you submit yourself. The full statement is at
 [typoless.app/privacy](https://typoless.app/privacy).
 

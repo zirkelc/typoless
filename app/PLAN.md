@@ -54,6 +54,7 @@ Two gates, neither grantable programmatically.
 
 1. **Accessibility** (`AXIsProcessTrustedWithOptions`) — read/write text in other apps, observe modifier keys.
 2. **Apple Intelligence enabled** — not TCC. Check `SystemLanguageModel.default.availability`; hard gate in v1.
+3. **Input Monitoring** (`CGPreflightListenEventAccess`, `CGRequestListenEventAccess`) — only for Quick Fix, and asked for when the user turns Quick Fix on, not during setup. A global `NSEvent` keyDown monitor and an event tap both see no key presses without it. macOS applies a new grant only after the app is quit and opened again, and System Settings offers that itself.
 
 An app that has never called `AXIsProcessTrustedWithOptions` with the prompt
 option does not appear in the accessibility list in System Settings at all, so
@@ -80,6 +81,7 @@ in, and menu key equivalents only work while the menu is open.
 - **Languages** — the languages added, with an Add menu, and a per-language model override.
 - **Corrections** — a table of rules per added language (each shown with an example in that language), and how long a correction stays undoable in history. Whether the guardrail applies is not a setting: it always does, and the switch that used to say so is now a debug-build item.
 - **Sentence-final punctuation** — whether a message with no closing mark gets one. A per-language rule, enforced in the guardrail rather than asked of the model, which does not work: the eval variant that named terminal punctuation made Gemma start deleting full stops from text that was already correct. It was briefly a per-app override too, and that was removed: singling out one rule because it is the noisiest is a reason to fix the rule, and it made the effective rule set depend on which window was in front in a way nothing in the UI showed.
+- **Quick Fix** — a switch (off by default) and a table of the user's typos with their fixes, edited in a popup. See "Quick Fix" below.
 - **Apps** — deny-list, plus per-app overrides for the settings above. Default-denied: terminals, Xcode, VS Code, password managers.
 - **Privacy** — "nothing leaves your Mac", opt-in local log. The one exception is a bug report, which the user reads and submits themselves from the history window. It is a prefilled issue on the public tracker, `zirkelc/typoless`, and the app asks before opening the browser, every time and with no way to switch the question off: the report carries the user's own writing into a page anyone can read.
 
@@ -941,6 +943,18 @@ Verified: the scheme builds clean; the built app is unsandboxed and keeps bundle
 ID `dev.zirkelc.typoless`; `CFBundleIconName` is present; a first launch presents
 the setup window; a later launch stays silent in the menu bar.
 
+## Quick Fix
+
+Replaces typos as they are typed. The user lists typos they make often (`chnage → change`). While the feature is on, a listen-only `CGEventTap` sees each key press, and `TypingFixer` collects the current word. When a space or a closing punctuation mark ends a listed word, the word is replaced. No model runs.
+
+- **What is kept.** Only the current word, in memory, cleared at each space, click, caret key, shortcut and app switch. Nothing is logged except that a fix was made, without the word.
+- **Whole words only.** Letters after a slash, an at sign or a full stop belong to a link, a handle or a file name, and are not collected until a space starts a new word. Return and Tab end the word without a fix, because deleting and retyping a Return can send a message.
+- **The field is checked first.** The fix waits 40 ms, so that the app has taken the key, and then reads the text before the caret through Accessibility. The text must end with the typed word and the key after it, preceded by a space, a line start or an opening bracket. This protects against the system's own autocorrect and text replacements, which in native apps change the word at the same space: deleting by the key count alone would then delete the wrong characters. When the field cannot be read (Electron apps that expose no focused element, terminals), the keys alone are trusted, also for the first word after a click or an app switch. The caret can then be right after letters that were there before, but that is rare when a whole listed typo follows, and the fix is in view.
+- **Fast typing.** Plain text typed while the fix waits is deleted with the typo and typed again after the fix. A caret key, a deletion or a click in that time cancels the fix.
+- **Writing.** The fix is typed as backspaces and then the fix as Unicode key events, which every app takes, Chromium and Electron included, and which puts the fix in the app's own undo history. The events carry a marker in `eventSourceUserData`, so the tap does not collect them as typing. They have no modifier flags, so a Shift that the user still holds cannot change them.
+- **The flash.** After a fix, the field is read again until it ends in the fix, and the fixed word gets the green mark that a correction puts on the words it changed. A switch turns it off. A field that cannot be read cannot say where its text is, and gets no flash.
+- **Where it does not run.** Password fields (secure event input, and the `AXSecureTextField` subrole), the apps that the app policy excludes, Typoless's own windows, and while the app is paused.
+
 ## Deferred out of v1
 
 | Item | Why deferred | Revisit when |
@@ -948,7 +962,7 @@ the setup window; a later launch stays silent in the menu bar.
 | ~~**MLX Swift backend**~~ | No longer deferred. Built once Apple's model proved uneven on German, so the two can be compared directly. See below. | — |
 | **Intel Mac support** | Explicitly out of scope. Foundation Models requires Apple Silicon regardless. | Never, unless the MLX backend lands. |
 | **`NSSpellChecker` pre-pass** | Would not catch the non-obvious issues this app targets. Its only value was skipping the model on clean text. | If per-invocation latency proves intolerable and a cheap "is anything wrong at all" gate is worth the false negatives. |
-| **`CGEventTap`-based trigger** | Passive `NSEvent` monitoring covers double-⌘ without consuming events, so the tap's Input Monitoring grant and MAS review risk buy nothing. | Only if a trigger that must swallow its keystroke is ever wanted. |
+| **`CGEventTap`-based trigger** | Passive `NSEvent` monitoring covers double-⌘ without consuming events, so the tap's Input Monitoring grant and MAS review risk buy nothing. The listen-only tap that Quick Fix uses is not a trigger, and is attached only while that feature is on. | Only if a trigger that must swallow its keystroke is ever wanted. |
 | **Languages beyond en/de** | Scope. | After v1 ships; cheap for any language Apple Intelligence already supports. |
 | **Selection-only / paragraph-only scope modes** | Whole field chosen for v1. Selection-first still works when the user selects text. | If whole-field proves too blunt on long fields in real use. |
 | **Licensing / paywall scaffolding** | Monetization undecided. | Before any public release. |

@@ -15,7 +15,12 @@ final class AppModel {
     let preferences = Preferences()
     let permissions = PermissionsModel()
     let overlay = OverlayController()
+    #if DEBUG
+    /** On disk in a debug build, so a restart during development keeps it. */
+    let history = CorrectionHistory(storeURL: HistoryStore.debugURL)
+    #else
     let history = CorrectionHistory()
+    #endif
 
     /** Counted from what the user writes, and asked about in settings. */
     let unknownWords = UnknownWords()
@@ -93,6 +98,12 @@ final class AppModel {
     /** Correctors that exist only to fetch weights, discarded once they have. */
     @ObservationIgnored private var fetchers: [LocalModel: LocalModelCorrector] = [:]
 
+    /** Replaces listed typos as they are typed, when the user has turned that on. */
+    let typingFixes = TypingFixWatcher()
+
+    /** The latest flash, so an earlier one that ends does not hide it. */
+    @ObservationIgnored private var flashID = 0
+
     @ObservationIgnored private let modifierTaps = ModifierTapMonitor()
     @ObservationIgnored private let hotKey = HotKeyMonitor()
     @ObservationIgnored private var armedTriggers: ArmedTriggers = []
@@ -141,6 +152,11 @@ final class AppModel {
         }
 
         history.retention = preferences.historyRetention
+
+        preferences.onTypingFixesChanged = { [weak self] in self?.updateTypingFixes() }
+        typingFixes.policy = { [weak self] in self?.preferences.appPolicy ?? AppPolicy() }
+        typingFixes.showsFlash = { [weak self] in self?.preferences.isTypingFixFlashEnabled ?? false }
+        typingFixes.flash = { [weak self] rects in self?.flashTypingFix(over: rects) }
 
         updateTriggers()
         rebuildCorrector()
@@ -413,6 +429,8 @@ final class AppModel {
      a failure the user cannot see, on a keystroke they may not have aimed at us.
      */
     func updateTriggers() {
+        updateTypingFixes()
+
         let isReady = permissions.isReady && !isPaused
 
         var wanted: ArmedTriggers = []
@@ -453,7 +471,10 @@ final class AppModel {
             if !hotKey.start(preferences.hotKey) {
                 wanted.remove(.hotKey)
                 engine.report(
-                    "\(preferences.hotKey.displayName) is already used by another app.",
+                    UserMessage(
+                        text: "\(preferences.hotKey.displayName) is already used by another app.",
+                        isAboutField: false
+                    ),
                     log: "Hot key registration refused"
                 )
             }
@@ -464,6 +485,50 @@ final class AppModel {
         armedTriggers = wanted
         Log.app.info("Triggers armed: \(String(describing: wanted.rawValue), privacy: .public)")
     }
+
+    /**
+     Watches typing only while it is on, has something to fix, and may write.
+
+     Needs no model, so it runs while a model is still downloading. Pausing
+     the app pauses this too, since a pause that left the keys watched would
+     not be one.
+     */
+    func updateTypingFixes() {
+        typingFixes.fixes = preferences.typingFixes
+
+        let isWanted = preferences.isTypingFixEnabled
+            && !preferences.typingFixes.isEmpty
+            && permissions.isAccessibilityTrusted
+            && !isPaused
+
+        if isWanted {
+            typingFixes.start()
+        } else {
+            typingFixes.stop()
+        }
+    }
+
+    /**
+     Marks a word that Quick Fix replaced, with the mark a correction puts on
+     the words it changed. Not while a correction runs, because the overlay is
+     then over the text it reads.
+     */
+    private func flashTypingFix(over rects: [CGRect]) {
+        guard !engine.isRunning else { return }
+
+        flashID += 1
+        let id = flashID
+        overlay.show(over: rects, style: .settled)
+
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.flashDuration)
+            guard let self, id == flashID, !engine.isRunning else { return }
+            overlay.hide()
+        }
+    }
+
+    /** As long as the mark's own fade in and out. */
+    private static let flashDuration: Duration = .milliseconds(580)
 
     /**
      Starts a correction, unless the app is paused or not set up.

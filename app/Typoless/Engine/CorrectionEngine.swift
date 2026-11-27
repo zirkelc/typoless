@@ -30,7 +30,14 @@ final class CorrectionEngine {
     private let escape = EscapeMonitor()
 
     private(set) var isRunning = false
-    private(set) var lastMessage: String?
+    private(set) var lastMessage: UserMessage?
+
+    /**
+     Counts the messages, so the same message twice is still two messages.
+     Observation does not report a change when the new value equals the old
+     one, and the second "Nothing to fix." in a row would not be shown.
+     */
+    private(set) var messageCount = 0
     private(set) var canRevert = false
 
     private var lastFix: Fix?
@@ -148,7 +155,7 @@ final class CorrectionEngine {
             await record(target: target, after: target.text, editCount: 0, strategy: nil)
 
             report(
-                await message(whenNothingChanged: corrector.outcomeOfLastPass()),
+                await corrector.outcomeOfLastPass().messageWhenNothingChanged,
                 log: "No changes for \(original.utf16.count) characters"
             )
             return
@@ -339,27 +346,6 @@ final class CorrectionEngine {
     }
 
     /**
-     What to say when the field did not move, which is not always the same thing.
-
-     "Nothing to fix" is a claim about the text, and it is false whenever
-     something was refused: the user who hears it reads their own sentence
-     again, finds the mistake still in it, and presses the key a second time.
-     The refusal already carries a sentence of its own, written for the history
-     window, and saying the same thing in both places means there is only one
-     wording to keep true.
-
-     Where several different reasons apply, none of them is the answer, so the
-     line says where all of them are instead.
-     */
-    private func message(whenNothingChanged outcome: CorrectionOutcome) -> String {
-        if let reason = outcome.sharedRefusal { return reason }
-
-        guard outcome.notes.contains(where: { !$0.isApplied }) else { return "Nothing to fix." }
-
-        return "Nothing was corrected. Open History to see why."
-    }
-
-    /**
      Adds the pass to the history.
 
      Kept beyond the single undo, since a correction is often noticed to be
@@ -465,7 +451,18 @@ final class CorrectionEngine {
 
     /** Also used by the model to surface a trigger that could not be armed. */
     func report(_ message: String?, log: String) {
+        guard let message else {
+            lastMessage = nil
+            Log.app.info("\(log, privacy: .public)")
+            return
+        }
+
+        report(UserMessage(text: message), log: log)
+    }
+
+    func report(_ message: UserMessage, log: String) {
         lastMessage = message
+        messageCount += 1
         Log.app.info("\(log, privacy: .public)")
     }
 }

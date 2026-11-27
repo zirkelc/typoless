@@ -117,7 +117,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
      */
     private func observeMessages() {
         withObservationTracking {
-            _ = model.engine.lastMessage
+            _ = model.engine.messageCount
         } onChange: {
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -313,6 +313,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             action: #selector(compareModels)
         )
 
+        menu.addItem(.separator())
+        add(to: menu, title: "Restart Typoless", keyEquivalent: "", action: #selector(restart))
+
         return menu
     }
     #endif
@@ -350,7 +353,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
              always guarded, and the only way to turn it off is a debug menu
              item that shows its own state.
              */
-            let state = model.engine.lastMessage ?? model.status.label
+            let state = model.engine.lastMessage?.toastText ?? model.status.label
 
             return [state, Self.betaTag].compactMap { $0 }.joined(separator: " · ")
         }
@@ -600,6 +603,34 @@ final class StatusItemController: NSObject, NSMenuDelegate {
      not exist: a build that has corrected nothing yet is the most likely time
      to go looking for it.
      */
+    /**
+     Quits, and opens the app again from the same place.
+
+     A new build lands at the same path, so this is also how a fresh build
+     replaces the one that is running. The relaunch waits for this process to
+     end, because the system brings forward the running copy rather than
+     starting a second one.
+     */
+    @objc private func restart() {
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let relaunch = Process()
+        relaunch.executableURL = URL(fileURLWithPath: "/bin/sh")
+        relaunch.arguments = [
+            "-c",
+            "while /bin/kill -0 \(pid) 2>/dev/null; do /bin/sleep 0.1; done; /usr/bin/open \"$0\"",
+            Bundle.main.bundleURL.path,
+        ]
+
+        do {
+            try relaunch.run()
+        } catch {
+            Log.app.error("Could not restart: \(String(describing: error), privacy: .public)")
+            return
+        }
+
+        NSApp.terminate(nil)
+    }
+
     @objc private func revealRecordings() {
         let directory = PassRecorder.directory
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

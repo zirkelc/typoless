@@ -64,6 +64,9 @@ enum HistoryRetention: String, CaseIterable, Identifiable, Sendable {
  plaintext record of everything the user typed, surviving long after the moment
  it was useful for, and readable by anything that can read their home directory.
  So it lives for as long as the user asks and dies with the process.
+
+ A debug build is the exception: it can be given a file, and then it keeps the
+ history there, so that a restart during development does not lose it.
  */
 @MainActor
 @Observable
@@ -122,7 +125,24 @@ final class CorrectionHistory {
      */
     private static let limit = 50
 
-    private(set) var entries: [Entry] = []
+    private(set) var entries: [Entry] = [] {
+        didSet { store?.save(entries) }
+    }
+
+    /** Nil in a release build, which never writes the history to disk. */
+    @ObservationIgnored private let store: HistoryStore?
+
+    init(storeURL: URL? = nil) {
+        store = storeURL.map(HistoryStore.init)
+        entries = store?.load() ?? []
+    }
+
+    /** What the history window says about where the history is kept. */
+    var footnote: String {
+        guard let store, retention.keepsHistory else { return retention.footnote }
+
+        return "Debug build: kept on disk at \((store.url.path as NSString).abbreviatingWithTildeInPath), so a restart keeps it."
+    }
 
     func record(
         before: String,
